@@ -242,9 +242,9 @@ export default function Dashboard() {
           <table className="w-full text-sm">
             <thead><tr className="text-slate-400 text-left text-xs"><th className="pb-2">Gas (ppm)</th><th>Low</th><th>Medium</th><th>High</th></tr></thead>
             <tbody className="text-slate-200">
-              <tr><td className="py-1">CO2</td><td>≤ 8</td><td>14 – 24</td><td>≥ 30</td></tr>
-              <tr><td className="py-1">CO</td><td>≤ 0.9</td><td>1.3 – 1.8</td><td>≥ 2.2</td></tr>
-              <tr><td className="py-1">Smoke/HC</td><td>≤ 7</td><td>10 – 15</td><td>≥ 18</td></tr>
+              <tr><td className="py-1">CO2</td><td>≤ 15</td><td>20 –45</td><td>≥ 55</td></tr>
+              <tr><td className="py-1">CO</td><td>≤ 1.3</td><td>1.7 – 2.6</td><td>≥3.0</td></tr>
+              <tr><td className="py-1">Smoke/HC</td><td>≤ 30</td><td>40 – 80</td><td>≥ 100</td></tr>
             </tbody>
           </table>
         </div>
