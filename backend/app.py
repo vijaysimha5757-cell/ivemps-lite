@@ -34,7 +34,7 @@ else:
 # Cooldown so we don't spam with a message every single reading
 # while emissions stay in Danger for an extended period.
 last_alert_time = None
-ALERT_COOLDOWN_MINUTES = 5
+ALERT_COOLDOWN_MINUTES = 2
 
 def send_danger_alert(reading):
     global last_alert_time
@@ -86,9 +86,9 @@ SAT_PPM = 10000            # MQ ppm formulas saturate/explode outside the datash
 
 # Trapezoid corners (a, b, c, d). KEEP IN SYNC with the firmware's classifyCO2/CO/Smoke.
 ZONES = {
-    "co2":   {"low": (0, 0, 8, 14),     "medium": (8, 14, 24, 30),   "high": (24, 30, 1e9, 1e9)},
-    "co":    {"low": (0, 0, 0.9, 1.3),  "medium": (0.9, 1.3, 1.8, 2.2), "high": (1.8, 2.2, 1e9, 1e9)},
-    "smoke": {"low": (0, 0, 7, 10),     "medium": (7, 10, 15, 18),   "high": (15, 18, 1e9, 1e9)},
+    "co2":   {"low": (0, 0, 15, 20),     "medium": (15, 20, 45, 55),   "high": (45, 55, 1e9, 1e9)},
+    "co":    {"low": (0, 0, 1.3, 1.7),  "medium": (1.3, 1.7, 2.6, 3.0), "high": (2.6, 3.0, 1e9, 1e9)},
+    "smoke": {"low": (0, 0, 30, 40),     "medium": (30, 40, 80, 100),   "high": (80, 100, 1e9, 1e9)},
 }
 
 def trapezoid(x, a, b, c, d):

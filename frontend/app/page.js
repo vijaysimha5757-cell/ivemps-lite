@@ -5,7 +5,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 import { Wind, Flame, CloudFog, ShieldCheck, ShieldAlert, ShieldX, Activity, WifiOff, Clock, Cpu } from 'lucide-react';
 
 const BACKEND_URL = 'https://ivemps-lite-backend.onrender.com';
-const REFRESH_MS = 5000;
+const REFRESH_MS = 1000;
 const FETCH_TIMEOUT_MS = 60000; // Render free tier can take ~50s to wake up
 
 // Offline evaluation of the live forecaster on one hour of real device data
