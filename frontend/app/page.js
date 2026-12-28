@@ -77,29 +77,35 @@ export default function Dashboard() {
 
   useEffect(() => {
     let stop = false;
-    let timer;
+    const timers = {};
 
-    async function fetchData() {
-      // allSettled: one failing endpoint (e.g. /forecast) never blocks the others
-      const [l, h, f] = await Promise.allSettled([
-        getJson('/readings/latest'),
-        getJson('/readings'),
-        getJson('/forecast'),
-      ]);
-      let ok = false;
-      if (l.status === 'fulfilled' && l.value && l.value.co2_ppm !== undefined) { setLatest(l.value); ok = true; }
-      if (h.status === 'fulfilled' && Array.isArray(h.value)) { setHistory(h.value); ok = true; }
-      if (f.status === 'fulfilled') setForecast(f.value);
-      if (ok) { setConn('live'); setLastFetch(Date.now()); } else { setConn('error'); }
+    // each endpoint has its own loop, so a slow one never delays the others
+    function poll(path, delay, onData) {
+      async function loop() {
+        try {
+          const data = await getJson(path);
+          if (!stop) onData(data);
+        } catch {
+          if (!stop && path === '/readings/latest') setConn('error');
+        }
+        if (!stop) timers[path] = setTimeout(loop, delay);
+      }
+      loop();
     }
 
-    // chained timeout (not setInterval) so slow requests never overlap
-    async function loop() {
-      await fetchData();
-      if (!stop) timer = setTimeout(loop, REFRESH_MS);
-    }
-    loop();
-    return () => { stop = true; clearTimeout(timer); };
+    poll('/readings/latest', REFRESH_MS, (d) => {
+      if (d && d.co2_ppm !== undefined) {
+        setLatest(d);
+        setConn('live');
+        setLastFetch(Date.now());
+      } else {
+        setConn('error');
+      }
+    });
+    poll('/readings', 5000, (d) => { if (Array.isArray(d)) setHistory(d); });
+    poll('/forecast', 3000, setForecast);
+
+    return () => { stop = true; Object.values(timers).forEach(clearTimeout); };
   }, []);
 
   useEffect(() => {
@@ -153,7 +159,7 @@ export default function Dashboard() {
       )}
       {conn === 'error' && (
         <div className="mb-6 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-100">
-          Can't reach the server right now. Retrying every few seconds…
+          Can’t reach the server right now. Retrying every few seconds…
         </div>
       )}
       {conn === 'live' && deviceStale && (
@@ -242,8 +248,8 @@ export default function Dashboard() {
           <table className="w-full text-sm">
             <thead><tr className="text-slate-400 text-left text-xs"><th className="pb-2">Gas (ppm)</th><th>Low</th><th>Medium</th><th>High</th></tr></thead>
             <tbody className="text-slate-200">
-              <tr><td className="py-1">CO2</td><td>≤ 15</td><td>20 –45</td><td>≥ 55</td></tr>
-              <tr><td className="py-1">CO</td><td>≤ 1.3</td><td>1.7 – 2.6</td><td>≥3.0</td></tr>
+              <tr><td className="py-1">CO2</td><td>≤ 15</td><td>20 – 45</td><td>≥ 55</td></tr>
+              <tr><td className="py-1">CO</td><td>≤ 1.3</td><td>1.7 – 2.6</td><td>≥ 3.0</td></tr>
               <tr><td className="py-1">Smoke/HC</td><td>≤ 30</td><td>40 – 80</td><td>≥ 100</td></tr>
             </tbody>
           </table>
@@ -275,7 +281,8 @@ export default function Dashboard() {
           The forecast projects each gas a few readings ahead along its recent trend and rates the result with the same fuzzy
           rules as the device. Most of the session was Safe, so accuracy alone flatters every method; Danger F1 is the
           informative column. The base paper (N-HiTS, real PEMS data) reports 83.3% accuracy and Danger F1 0.70 on a
-          different dataset, so the figures are not directly comparable.
+          different dataset, so the figures are not directly comparable. These results were measured with the original
+          thresholds; the live demo uses wider ranges.
         </p>
       </div>
 
